@@ -50,17 +50,42 @@ Run it directly:
 
 ### Add it to PATH
 
-Add the repository directory to your PATH in `~/.zprofile`:
+The launcher must be on your shell's `PATH` to use `icd11` from any
+directory.
+
+On macOS with the default Zsh shell, add this line to `~/.zprofile`:
 
 ```sh
 export PATH="$HOME/icd11-explorer:$PATH"
 ```
 
-Reload your shell configuration:
+Then reload it:
 
 ```sh
 source ~/.zprofile
 ```
+
+On Linux with Bash, add the same line to `~/.bashrc`:
+
+```sh
+export PATH="$HOME/icd11-explorer:$PATH"
+```
+
+Then reload it:
+
+```sh
+source ~/.bashrc
+```
+
+Linux users running Zsh should use `~/.zshrc` instead:
+
+```sh
+echo 'export PATH="$HOME/icd11-explorer:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+Open a new terminal if the command is not immediately available after
+reloading the configuration.
 
 The `icd11` command will then work from any directory:
 
@@ -104,19 +129,14 @@ Interactive controls:
 
 ## Optional shorter alias
 
-After adding the repository to PATH, add this to `~/.zprofile` or `~/.zshrc`:
+After adding the repository to PATH, add this to your shell configuration
+file (`~/.zprofile` on macOS or `~/.bashrc` on most Linux systems):
 
 ```sh
 alias icd="icd11"
 ```
 
-Reload the shell configuration:
-
-```sh
-source ~/.zprofile
-```
-
-Then run:
+Reload the appropriate file or open a new terminal, then run:
 
 ```sh
 icd
