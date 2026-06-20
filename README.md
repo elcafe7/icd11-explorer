@@ -31,10 +31,43 @@ this project and do not originate from WHO.
 - [`rich`](https://github.com/Textualize/rich)
 - A terminal with curses support
 
-Install the Python dependency:
+## Installation
+
+Clone the repository and install its Python dependency:
 
 ```sh
-python3 -m pip install rich
+git clone https://github.com/elcafe7/icd11-explorer.git ~/icd11-explorer
+cd ~/icd11-explorer
+python3 -m pip install -r requirements.txt
+```
+
+Run it directly:
+
+```sh
+./icd11
+./icd11 diabetes
+```
+
+### Add it to PATH
+
+Add the repository directory to your PATH in `~/.zprofile`:
+
+```sh
+export PATH="$HOME/icd11-explorer:$PATH"
+```
+
+Reload your shell configuration:
+
+```sh
+source ~/.zprofile
+```
+
+The `icd11` command will then work from any directory:
+
+```sh
+icd11
+icd11 diabetes
+icd11 stats
 ```
 
 ## Usage
@@ -42,23 +75,23 @@ python3 -m pip install rich
 Start the interactive live search:
 
 ```sh
-python3 icd11.py
+icd11
 ```
 
 Search directly:
 
 ```sh
-python3 icd11.py diabetes
-python3 icd11.py 5A11
+icd11 diabetes
+icd11 5A11
 ```
 
 Explore relationships and statistics:
 
 ```sh
-python3 icd11.py children 5A11
-python3 icd11.py parents 5A11
-python3 icd11.py tree 5A11 --depth 3
-python3 icd11.py stats
+icd11 children 5A11
+icd11 parents 5A11
+icd11 tree 5A11 --depth 3
+icd11 stats
 ```
 
 Interactive controls:
@@ -69,12 +102,12 @@ Interactive controls:
 - `Enter`: open the selected result
 - `Esc`: clear the search or return
 
-## Optional shell alias
+## Optional shorter alias
 
-Add this to `~/.zprofile` or `~/.zshrc`, replacing the path if needed:
+After adding the repository to PATH, add this to `~/.zprofile` or `~/.zshrc`:
 
 ```sh
-alias icd="python3 ~/icd/icd11.py"
+alias icd="icd11"
 ```
 
 Reload the shell configuration:
