@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import sqlite3
 from difflib import SequenceMatcher
@@ -16,7 +17,10 @@ from rich.text import Text
 from rich import box
 
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icd11_mms.db")
-RESULTS_CACHE = "/tmp/icd_last_results.json"
+RESULTS_CACHE = os.path.join(
+    os.environ.get("TMPDIR", "/tmp"),
+    f"icd_last_results_{os.getuid()}_{os.getppid()}.json",
+)
 console = Console()
 
 
@@ -483,8 +487,12 @@ def show_entity_full(cur, entity, opts):
 
 def fuzzy_search(cur, query, limit=200):
     like = f"%{query}%"
+    token_match = re.compile(
+        rf"(?<![A-Za-z0-9]){re.escape(query)}(?![A-Za-z0-9])",
+        re.IGNORECASE,
+    )
     rows = cur.execute(
-        """SELECT id, code, title, class_kind, definition, synonyms
+        """SELECT id, code, title, class_kind, definition, synonyms, index_terms
            FROM entities
            WHERE code LIKE ? OR title LIKE ? OR definition LIKE ?
               OR synonyms LIKE ? OR fully_specified_name LIKE ?
@@ -511,6 +519,8 @@ def fuzzy_search(cur, query, limit=200):
             s += 100
         if r["synonyms"] and query.lower() in r["synonyms"].lower():
             s += 80
+        if r["index_terms"] and token_match.search(r["index_terms"]):
+            s += 600
         return s
 
     return sorted(rows, key=score, reverse=True)
@@ -753,10 +763,10 @@ def cmd_parents(entity, opts):
         ).fetchone()
         current = parent
 
-    tree = Tree(
-        f"[bold]{entity_rec['code'] or ''} {entity_rec['title']}[/bold]",
-        guide_style="dim",
-    )
+    root = path[-1]
+    rk = root["class_kind"] or ""
+    root_label = f"{root['code'] or ''}  [{kind_icon(rk)} {rk}] {root['title']}"
+    tree = Tree(root_label, guide_style="dim")
     node = tree
     for p in reversed(path[:-1]):
         pk = p["class_kind"] or ""

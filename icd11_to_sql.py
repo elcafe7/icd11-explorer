@@ -38,6 +38,20 @@ def fetch_entity(entity_id):
                 return None
 
 
+def fetch_url(uri):
+    for attempt in range(MAX_RETRIES):
+        try:
+            req = urllib.request.Request(uri, headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read())
+        except (urllib.error.HTTPError, urllib.error.URLError, OSError) as e:
+            if attempt < MAX_RETRIES - 1:
+                time.sleep(RETRY_DELAY * (attempt + 1))
+            else:
+                print(f"  Failed to fetch {uri}: {e}", file=sys.stderr)
+                return None
+
+
 def extract_text(obj, key):
     """Extract text value from JSON-LD language-tagged object or list."""
     val = obj.get(key)
@@ -148,6 +162,10 @@ def main():
             PRIMARY KEY (parent_id, child_id)
         );
     """)
+    c.executescript("""
+        DELETE FROM hierarchy;
+        DELETE FROM entities;
+    """)
     conn.commit()
 
     # BFS walk starting from root children
@@ -165,9 +183,10 @@ def main():
 
     # Fetch the root release node
     root_url = f"{API_BASE}/icd/release/11/{RELEASE}/{LINEARIZATION}"
-    req = urllib.request.Request(root_url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        root_data = json.loads(resp.read())
+    root_data = fetch_url(root_url)
+    if root_data is None:
+        print("Failed to fetch root release node", file=sys.stderr)
+        sys.exit(1)
 
     root_id = extract_id(root_data)
     root_title = extract_text(root_data, "title")
@@ -300,6 +319,10 @@ def main():
     print(f"  DB: {DB_PATH}", file=sys.stderr)
 
     conn.close()
+
+    if errors:
+        print(f"Completed with {errors} fetch errors", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
