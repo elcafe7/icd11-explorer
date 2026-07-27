@@ -3,11 +3,3 @@ __pycache__/
 *.db-shm
 *.db-wal
 .DS_Store
-
-# Local deployment and recovery artifacts for the browser explorer.
-web/*.bak
-web/*.db-shm
-web/*.db-wal
-web/icd.db
-web/LinearizationMiniOutput-MMS-en.txt
-web/LinearizationMiniOutput-MMS-en.xlsx
